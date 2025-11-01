@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Focz.ken.Clicker — Skins & Epic Horda (z sekretem)</title>
+<style>
+  :root{
+    --card-bg: rgba(255,255,255,0.92);
+    --accent: #176fe0;
+    --muted: #495769;
+    --glass: rgba(255,255,255,0.75);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#e9f6ff; color:#072033; overflow:hidden}
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:-2;
+    background: url('kosmoswallpapeer.jpg') center/cover no-repeat fixed;
+    opacity: .45;
+ }
+
+  .viewport{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+  .app{width:980px;max-width:calc(100% - 40px);border-radius:14px;background:var(--card-bg);box-shadow:0 18px 40px rgba(7,17,36,0.12);padding:16px;display:grid;grid-template-columns:1fr 360px;gap:16px}
+  header{display:flex;gap:12px;align-items:center}
+  .logo{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,#fff,#e6f7ff);display:flex;align-items:center;justify-content:center;font-size:36px}
+  h1{margin:0;font-size:20px}
+  .lead{color:var(--muted);font-size:13px;margin-top:4px}
+
+  .center{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+  .seal-btn{width:220px;height:220px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:88px;cursor:pointer;border:6px solid rgba(23,111,224,0.08);transition:transform .08s;user-select:none}
+  .seal-btn:active{transform:scale(.98)}
+  .seal-visual{font-size:88px;display:inline-block;transition:filter .18s, transform .18s}
+  .score{font-size:34px;font-weight:900}
+  .muted{color:var(--muted);font-size:13px}
+  .stats{display:flex;gap:8px;margin-top:8px}
+  .stat{background:rgba(0,0,0,0.03);padding:8px;border-radius:10px;font-weight:800}
+
+  .shop-card{padding:14px}
+  .shop-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;margin-bottom:10px;background:rgba(7,17,36,0.02)}
+  .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:800}
+  .btn.alt{background:transparent;color:var(--accent);border:1px solid rgba(23,111,224,0.12)}
+
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.6);cursor:pointer;border:1px solid rgba(0,0,0,0.04)}
+  .tab.active{background:var(--accent);color:white;border-color:rgba(0,0,0,0.06)}
+
+  footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+
+  /* falling seals layer */
+  #fallLayer{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1200;overflow:hidden}
+  .seal-node{position:absolute;will-change:transform,opacity;pointer-events:none;display:block;transform-origin:center center}
+  /* horda timer */
+  #hordaTimer{position:fixed;right:26px;top:26px;background:rgba(255,255,255,0.95);padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(7,17,36,0.12);font-weight:900;z-index:1300;display:none}
+  /* secret small button - tiny red circle bottom-right */
+  #secretBtn{
+    position:fixed; right:12px; bottom:12px; width:30px; height:30px; border-radius:50%;
+    background:linear-gradient(180deg,#ff2d2d,#c21818); border:2px solid rgba(255,255,255,0.55);
+    box-shadow:0 6px 16px rgba(0,0,0,0.28); z-index:1400; display:none; cursor:pointer;
+  }
+  /* quiz modal */
+  #quizModal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:360px;background:rgba(255,255,255,0.98);padding:16px;border-radius:12px;box-shadow:0 20px 50px rgba(7,17,36,0.18);z-index:1500;display:none}
+  #quizModal h3{margin:0 0 8px 0}
+  .quiz-options{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .quiz-btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:#f6f7fb;cursor:pointer}
+  .quiz-close{position:absolute;right:10px;top:8px;background:transparent;border:0;font-weight:800;cursor:pointer}
+
+  /* success banner */
+  #successBanner{position:fixed;left:50%;top:12%;transform:translateX(-50%);background:linear-gradient(90deg,#ffd54d,#ff8a65);padding:12px 20px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.18);z-index:1600;display:none;font-weight:900}
+
+  /* skin previews */
+  .skin-preview{font-size:64px;display:inline-block;transition:transform .15s, filter .2s}
+  .skins-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .skin-card{background:rgba(255,255,255,0.9);padding:10px;border-radius:10px;text-align:center;box-shadow:0 6px 18px rgba(7,17,36,0.04)}
+  .owned-badge{display:inline-block;padding:4px 8px;background:#0ea5a4;color:white;border-radius:8px;font-weight:800;font-size:12px;margin-top:8px}
+
+  .skin-beach{filter: hue-rotate(-20deg) saturate(1.1) drop-shadow(0 10px 18px rgba(0,0,0,0.12));}
+  .skin-silver{filter: grayscale(1) contrast(1.15) drop-shadow(0 8px 14px rgba(0,0,0,0.12));}
+  .skin-gold{filter: sepia(0.6) hue-rotate(10deg) saturate(1.5) drop-shadow(0 10px 18px rgba(0,0,0,0.14));}
+  .skin-diamond{filter: saturate(1.2) brightness(1.12) drop-shadow(0 14px 26px rgba(0,0,0,0.14));}
+  .skin-thanos{filter: hue-rotate(220deg) saturate(1.6) contrast(1.05) drop-shadow(0 12px 22px rgba(120,30,160,0.12));}
+  .skin-secret{filter: drop-shadow(0 14px 28px rgba(0,0,0,0.24)); border-radius:8px;}
+  /* --- IN THE NOTE KEENSTONE logo --- */
+#inkLogo {
+  position: absolute;
+  bottom: 30px;
+  right: 80px;
+  width: 180px;
+  opacity: 0.9;
+  z-index: 1200;
+}
+#inkLogo img {
+  width: 100%;
+  height: auto;
+  filter: brightness(0); /* czarny napis */
+  user-select: none;
+  pointer-events: none;
+}
+
+  @media(max-width:980px){ .app{grid-template-columns:1fr; max-height:calc(100vh - 40px); overflow:auto } #hordaTimer{right:10px;top:10px} .seal-btn{width:180px;height:180px;font-size:72px} #secretBtn{right:8px;bottom:8px;width:28px;height:28px} }
+</style>
+</head>
+<body>
+
+<div class="viewport">
+  <div class="app" role="application" aria-label="Focz.ken.Clicker">
+    <div>
+      <header>
+        <div class="logo" aria-hidden>🦭</div>
+        <div>
+          <h1>Focz.ken.Clicker — Skins & Horda (z sekretem)</h1>
+          <div class="lead">Kup horde, zdobywaj skiny, i odkryj sekret — Garfield Fokoński FOKA.</div>
+        </div>
+      </header>
+
+      <section class="center" aria-labelledby="mainTitle" style="margin-top:12px">
+        <h2 id="mainTitle" style="position:absolute;left:-9999px">Główne</h2>
+
+        <div id="sealBtn" class="seal-btn foka" role="button" tabindex="0" aria-pressed="false" aria-label="Kliknij fokę">
+          <span id="sealVisual" class="seal-visual">🦭</span>
+        </div>
+
+        <div class="score" id="score">0</div>
+        <div class="muted">Punkty</div>
+
+        <div class="stats" aria-hidden>
+  <div class="stat">CPS: <span id="cps">0</span></div>
+  <div class="stat">Klik: <span id="perClick">1</span></div>
+  <div class="stat">Rekord: <span id="best">0</span></div>
+  <div class="stat">Najwięcej hord: <span id="bestHorda">0</span></div>
+</div>
+
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button id="resetBtn" class="btn alt">Reset (punktów)</button>
+          <button id="exportBtn" class="btn">Eksportuj</button>
+        </div>
+        <div class="muted" style="margin-top:8px">Skrót: <strong>R</strong> = reset</div>
+      </section>
+    </div>
+
+    <aside class="shop-card">
+      <div class="tabs">
+        <div id="tabShop" class="tab active">Sklep</div>
+        <div id="tabSkins" class="tab">Skiny</div>
+      </div>
+
+      <div id="shopView">
+        <div id="upgradesList"></div>
+        <hr style="margin:10px 0" />
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="muted">Muzyka tła</label>
+          <input id="musicToggle" type="checkbox" checked />
+        </div>
+        <div class="muted" style="margin-top:8px">Zapis gry: <code>localStorage</code>. Umieść pliki <code>foczken_music.mp3</code>, <code>Focz.ken.Clicker.wallpaper.menu.png</code>, <code>fokaaaaaaaaa.jpg</code>, <code>bog_FOK.png</code>.</div>
+      </div>
+
+      <div id="skinsView" style="display:none">
+        <h3 style="margin-top:6px">Skiny fok</h3>
+        <div class="skins-grid" id="skinsGrid"></div>
+        <div style="margin-top:10px"><strong>Twoja kolekcja:</strong> <span id="ownedList" class="muted">—</span></div>
+      </div>
+    <!-- IN THE NOTE KEENSTONE logo -->
+<div id="inkLogo">
+  <img src="96_In_the_Note_Keenstone_NAPIS.png" alt="In the Note Keenstone">
+</div>
+</aside>
+
+    <footer>Focz.ken.Clicker • Skins & Horda — standalone</footer>
+  </div>
+</div>
+
+<div id="hordaTimer" aria-live="polite"></div>
+<div id="fallLayer" aria-hidden="true"></div>
+
+<!-- secret small round button (hidden until Horda active and not owned) -->
+<div id="secretBtn" title="?"></div>
+
+<!-- quiz modal -->
+<div id="quizModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <button class="quiz-close" id="quizClose">X</button>
+  <h3>Quiz: Jak nazywa się bóg FOKI?</h3>
+  <div class="quiz-options">
+    <button class="quiz-btn" data-answer="A">A. Stanisław</button>
+    <button class="quiz-btn" data-answer="B">B. Garfield Fokoński</button>
+    <button class="quiz-btn" data-answer="C">C. Andrzej</button>
+    <button class="quiz-btn" data-answer="D">D. Arystokrates Fokoński</button>
+  </div>
+</div>
+
+<div id="successBanner">ODKRYTO: Garfield Fokoński FOKA!</div>
+
+<!-- audio -->
+<audio id="bgMusic" src="foczken_music.mp3" loop autoplay></audio>
+
+<script>
+/* ---------- State & constants ---------- */
+// muzyka dla skinów
+let currentMusic = null;
+/* ======== KOSMICZNY BYT — GALAKTYCZNE TŁO I METEORYTY ======== */
+let meteorTimer = null;
+
+function startMeteorShower() {
+  // Ustaw tło galaktyki
+  document.body.style.background = "url('GalaktykaGG.png') center/cover fixed";
+  document.body.style.transition = "background 1.5s ease-in-out";
+
+  // Uruchom animację meteorytów
+  if (meteorTimer) clearInterval(meteorTimer);
+  meteorTimer = setInterval(spawnMeteor, 400);
+}
+
+function stopMeteorShower() {
+  clearInterval(meteorTimer);
+  meteorTimer = null;
+  // Przywróć standardowe tło gry
+  document.body.style.background = "url('kosmoswallpapeer.jpg') center/cover fixed";
+}
+
+function spawnMeteor() {
+  const meteor = document.createElement('div');
+  meteor.className = 'meteor';
+  document.body.appendChild(meteor);
+
+  const startX = Math.random() * window.innerWidth;
+  const size = 20 + Math.random() * 60;
+  const duration = 3000 + Math.random() * 3000;
+  const angle = Math.random() * 40 - 20; // lekki kąt lotu
+
+  meteor.style.left = `${startX}px`;
+  meteor.style.top = `-${size}px`;
+  meteor.style.width = `${size}px`;
+  meteor.style.height = `${size}px`;
+  meteor.style.background = "radial-gradient(circle at 30% 30%, #ffb347, #5b4c40 70%)";
+  meteor.style.borderRadius = "50%";
+  meteor.style.position = "fixed";
+  meteor.style.zIndex = "900";
+  meteor.style.boxShadow = "0 0 15px 5px rgba(255,140,0,0.4)";
+  meteor.style.transform = `rotate(${angle}deg)`;
+  meteor.style.transition = `transform ${duration}ms linear, top ${duration}ms linear, left ${duration}ms linear`;
+
+  // losowy kierunek
+  const endX = startX + (Math.random() * 300 - 150);
+  const endY = window.innerHeight + size;
+
+  requestAnimationFrame(() => {
+    meteor.style.top = `${endY}px`;
+    meteor.style.left = `${endX}px`;
+    meteor.style.opacity = "0";
+  });
+
+  setTimeout(() => meteor.remove(), duration);
+}
+
+/* Połączenie z systemem skinów */
+const oldApplySkin = applySkinToSeal;
+applySkinToSeal = function() {
+  oldApplySkin();
+  const s = SKINS.find(x => x.id === state.activeSkin);
+  if (s && s.id === 'cosmic') startMeteorShower();
+  else stopMeteorShower();
+};
+
+
+
+
+const SKIN_MUSIC = {
+  default: "foczken_music.mp3",
+  garfield: "bogfok_theme.mp3",
+  beach: "foczken_music.mp3",
+  silver: "foczken_music.mp3",
+  gold: "foczken_music.mp3",
+  diamond: "foczken_music.mp3",
+  thanos: "foczken_music.mp3"
+};
+
+const DEFAULTS = {
+  points: 0, perClick: 1, best: 0,
+  autoQty: 0, punchQty: 0, hordaQty: 0,
+  hordaStacks: 0, hordaEndsAt: 0,
+  musicOn: true, ownedSkins: [], activeSkin: 'default'
+};
+
+
+let currentSkin = null;
+
+
+const SKINS = [
+  { id:'beach', name:'Plażowa foka', price:15000, cls:'skin-beach', emoji:'🏖️', img:'BEAFOK.png' },
+  { id:'silver', name:'Srebrna foka', price:45000, cls:'skin-silver', emoji:'🔘', img:'SILVFOK.png' },
+  { id:'gold', name:'Złota foka', price:90000, cls:'skin-gold', emoji:'🪙', img:'GOLDFOK.png' },
+  { id:'diamond', name:'Diamentowa foka', price:500000, cls:'skin-diamond', emoji:'💎', img:'DIAFOK.png' },
+  { id:'thanos', name:'Foka Thanos', price:1500000, cls:'skin-thanos', emoji:'👿', img:'THAFOK.png' , music:'thanos_theme.mp3' },
+  { id:'garfield', name:'Garfield Fokoński FOKA', price:null, cls:'skin-secret', emoji:null, img:'fokaaaaaaaaa.jpg' },
+  { id:'bogfok', name:'BÓG FOK.', price:null, cls:'skin-bogfok', emoji:'🔱', img:'bog_FOK.png' , music:'bogfok_theme.mp3' },
+  { id:'kosmiczny', name:'Kosmiczny byt', price:9000000, cls:'skin-space', emoji:'🌌', img:'kosmiczny.png' , music:'GG_theme.mp3' }
+];
+
+const UPGRADES = [
+  { id:'autoclicker', name:'Auto Kliker', baseCost:50, qtyKey:'autoQty', desc:'+1 CPS' },
+  { id:'punch', name:'Punch (Mocne uderzenie)', baseCost:10000, qtyKey:'punchQty', desc:'+100 perClick' }
+];
+
+/* ---------- load / save ---------- */
+let state = {};
+function load(){
+  try{
+    const raw = localStorage.getItem('foczken.full');
+    if(raw) state = Object.assign({}, DEFAULTS, JSON.parse(raw));
+    else state = Object.assign({}, DEFAULTS);
+  }catch(e){ console.warn(e); state = Object.assign({}, DEFAULTS); }
+}
+function save(){ try{ localStorage.setItem('foczken.full', JSON.stringify(state)); }catch(e){ console.warn(e);} }
+
+/* ---------- refs ---------- */
+const sealBtn = document.getElementById('sealBtn');
+const sealVisual = document.getElementById('sealVisual');
+const scoreEl = document.getElementById('score');
+const cpsEl = document.getElementById('cps');
+const perClickEl = document.getElementById('perClick');
+const bestEl = document.getElementById('best');
+const upgradesList = document.getElementById('upgradesList');
+const musicToggle = document.getElementById('musicToggle');
+const bgMusic = document.getElementById('bgMusic');
+const hordaTimer = document.getElementById('hordaTimer');
+const fallLayer = document.getElementById('fallLayer');
+const tabShop = document.getElementById('tabShop');
+const tabSkins = document.getElementById('tabSkins');
+const shopView = document.getElementById('shopView');
+const skinsView = document.getElementById('skinsView');
+const skinsGrid = document.getElementById('skinsGrid');
+const ownedList = document.getElementById('ownedList');
+
+const secretBtn = document.getElementById('secretBtn');
+const quizModal = document.getElementById('quizModal');
+const quizClose = document.getElementById('quizClose');
+const quizBtns = quizModal.querySelectorAll('.quiz-btn');
+const successBanner = document.getElementById('successBanner');
+
+/* ---------- init ---------- */
+load();
+musicToggle.checked = !!state.musicOn;
+if(state.musicOn){ try{ bgMusic.volume = 0.25; bgMusic.play().catch(()=>{}); }catch(e){} }
+renderAll();
+
+/* ---------- helpers ---------- */
+function format(n){ return Math.floor(n).toLocaleString('pl-PL'); }
+function totalCPS(){ return state.autoQty || 0; }
+function updateUI(){ 
+  scoreEl.textContent = format(state.points); 
+  cpsEl.textContent = totalCPS(); 
+  perClickEl.textContent = state.perClick; 
+  bestEl.textContent = format(state.best || 0); 
+
+  // Aktualizacja rekordu hord
+  const bestHordaEl = document.getElementById('bestHorda');
+  if(!state.bestHorda) state.bestHorda = 0;
+  if(state.hordaStacks > state.bestHorda) state.bestHorda = state.hordaStacks;
+  bestHordaEl.textContent = state.bestHorda;
+
+  save(); 
+}
+
+
+
+function applySkinToSeal() {
+  if (currentSkin === state.activeSkin) return; // nie odświeżaj bez potrzeby
+  currentSkin = state.activeSkin;
+
+  sealVisual.className = 'seal-visual';
+  const s = SKINS.find(x => x.id === state.activeSkin);
+// 🔭 Efekt galaktyki dla Kosmicznego byta
+if (s && s.id === 'cosmic') {
+  document.body.style.backgroundImage = "url('galaxy_background.jpg')";
+  startMeteorShower();
+} else {
+  document.body.style.backgroundImage = "url('GalaktykaGG.png')";
+  stopMeteorShower();
+  // 🌌 Kosmiczny byt — włącza meteory i tło
+  if (state.activeSkin === 'kosmiczny' && state.ownedSkins.includes('kosmiczny')) {
+    startMeteorShower();
+  } else {
+    stopMeteorShower();
+  }
+}
+
+
+  if (s) {
+    if (s.id === 'bogfok' && state.ownedSkins.includes('bogfok')) {
+      sealVisual.innerHTML = `<img src="${s.img}" style="max-width:100%;max-height:100%;border-radius:10px">`;
+      sealVisual.classList.add('skin-secret');
+    } else if (s.img && state.ownedSkins.includes(s.id)) {
+      sealVisual.innerHTML = `<img src="${s.img}" style="max-width:100%;max-height:100%;border-radius:10px">`;
+    } else {
+      sealVisual.textContent = s.emoji || '🦭';
+      sealVisual.classList.add(s.cls || '');
+    }
+  } else {
+    sealVisual.textContent = '🦭';
+  }
+}
+
+
+
+function stopMeteorShower() {
+  if (meteorTimer) clearInterval(meteorTimer);
+}
+/* ---------- shop / skins rendering ---------- */
+function renderUpgrades(){
+  upgradesList.innerHTML = '';
+  UPGRADES.forEach(up=>{
+    const cost = Math.floor(up.baseCost * Math.pow(1.15, state[up.qtyKey] || 0));
+    const row = document.createElement('div'); row.className='shop-item';
+    row.innerHTML = `
+      <div>
+        <strong>${up.name}</strong>
+        <div class="muted" style="font-size:12px">${up.desc}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="muted" style="font-size:13px">${format(cost)} pkt</div>
+        <button class="btn" data-id="${up.id}">Kup</button>
+      </div>
+    `;
+    upgradesList.appendChild(row);
+  });
+
+  const hordaCost = 1200 * (state.hordaQty + 1);
+  const row = document.createElement('div'); row.className='shop-item';
+  row.innerHTML = `
+    <div>
+      <strong>Horda fok (30s)</strong>
+      <div class="muted" style="font-size:12px">Kup horde — stackuje się; każdy zakup zwiększa koszt +1200</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="muted" style="font-size:13px">${format(hordaCost)} pkt</div>
+      <button class="btn" data-id="horda">Kup</button>
+    </div>
+  `;
+  upgradesList.appendChild(row);
+
+  upgradesList.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=> {
+      const id = b.dataset.id;
+      if(id === 'horda') buyHorda();
+      else buyUpgrade(id);
+    });
+  });
+}
+
+function renderSkins(){
+  skinsGrid.innerHTML = '';
+  SKINS.forEach(s=>{
+    const owned = state.ownedSkins.includes(s.id);
+    const card = document.createElement('div'); card.className='skin-card';
+    const preview = (s.img && owned) ? `<img src="${s.img}" style="max-width:100%;max-height:86px;border-radius:8px" />` : `<span class="skin-preview ${s.cls}">${s.emoji || '🦭'}</span>`;
+    card.innerHTML = `
+      <div style="min-height:86px;display:flex;align-items:center;justify-content:center">
+        ${preview}
+      </div>
+      <div style="margin-top:8px"><strong>${s.name}</strong></div>
+      <div class="muted" style="font-size:13px;margin-top:6px">${owned ? 'Kupiony' : (s.price ? format(s.price) + ' pkt' : 'Sekretny')}</div>
+      <div style="margin-top:8px">
+        ${owned ? `<button class="btn" data-action="select" data-id="${s.id}">Wybierz</button>` : (s.price ? `<button class="btn" data-action="buy" data-id="${s.id}">Kup</button>` : `<button class="btn" disabled>—</button>`)}
+      </div>
+    `;
+    skinsGrid.appendChild(card);
+  });
+
+  skinsGrid.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=> {
+      const act = b.dataset.action;
+      const id = b.dataset.id;
+      if(act === 'buy') buySkin(id);
+      else if(act === 'select') selectSkin(id);
+    });
+  });
+
+  ownedList.textContent = state.ownedSkins.length ? state.ownedSkins.map(id=>SKINS.find(s=>s.id===id).name).join(', ') : '—';
+}
+
+/* ---------- buying ---------- */
+function buyUpgrade(id){
+  const up = UPGRADES.find(u=>u.id===id);
+  if(!up) return;
+  const cost = Math.floor(up.baseCost * Math.pow(1.15, state[up.qtyKey] || 0));
+  if(state.points < cost){ flashSeal(); return; }
+  state.points -= cost;
+  state[up.qtyKey] = (state[up.qtyKey]||0) + 1;
+  if(id === 'punch') state.perClick += 100;
+  renderAll();
+  chime(780,0.18);
+}
+
+function buyHorda(){
+  const cost = 1200 * (state.hordaQty + 1);
+  if(state.points < cost){ flashSeal(); return; }
+  state.points -= cost;
+  state.hordaQty = (state.hordaQty || 0) + 1;
+  state.hordaStacks = (state.hordaStacks || 0) + 1;
+
+  // 🔥 Sprawdzenie, czy gracz zdobył BOGA FOK (1000 stacków)
+  if (state.hordaStacks >= 1000 && !state.ownedSkins.includes('bogfok')) {
+    state.ownedSkins.push('bogfok');
+    state.activeSkin = 'bogfok';
+    unlockBogFok();
+    save();
+  }
+
+  state.hordaEndsAt = Date.now() + 30000;
+  startHordaSpawner();
+  renderAll();
+  chime(240,0.9);
+}
+
+function buySkin(id){
+  const s = SKINS.find(x=>x.id===id);
+  if(!s) return;
+  if(state.ownedSkins.includes(id)) return;
+  if(!s.price){ flashSeal(); return; }
+  if(state.points < s.price){ flashSeal(); return; }
+  state.points -= s.price;
+  state.ownedSkins.push(id);
+  save();
+  renderAll();
+  chime(980,0.18);
+}
+
+function selectSkin(id){
+  if(!state.ownedSkins.includes(id)) return;
+  state.activeSkin = id;
+  applySkinToSeal();
+  save();
+  renderAll();
+
+  // 🔊 jeśli skin ma przypisaną muzykę — zmień podkład
+  const s = SKINS.find(x => x.id === id);
+  if (s && s.music) {
+    try {
+      bgMusic.pause();
+      bgMusic.src = s.music;
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.35;
+      bgMusic.play().catch(()=>{});
+    } catch(e){}
+  } else {
+    // jeśli skin nie ma muzyki — wróć do głównej
+    bgMusic.pause();
+    bgMusic.src = "foczken_music.mp3";
+    bgMusic.play().catch(()=>{});
+  }
+}
+
+/* ---------- click handling (mouse only) ---------- */
+sealBtn.addEventListener('click', (e)=>{
+  const stacks = state.hordaStacks || 0;
+  const mult = stacks ? (10 * stacks) : 1;
+  let add = state.perClick * mult;
+
+  // 🩸 bonus dla BÓG FOK — każdy klik = +3000 punktów ekstra
+  if (state.activeSkin === 'bogfok' && state.ownedSkins.includes('bogfok')) {
+    add += 3000;
+  }
+
+  state.points += add;
+  if(state.points > state.best) state.best = state.points;
+  playClickBeep();
+  sealVisual.style.transform = 'scale(1.06)';
+  setTimeout(()=> sealVisual.style.transform = '', 120);  if(state.points > state.best) state.best = state.points;
+  playClickBeep();
+  sealVisual.style.transform = 'scale(1.06)';
+  setTimeout(()=> sealVisual.style.transform = '', 120);
+
+  // jeśli aktywny skin to BÓG FOK. — generuj efekt laserów z oczu i flash
+  if(state.activeSkin === 'bogfok' && state.ownedSkins.includes('bogfok')) {
+    // pozycja foki (element sealBtn)
+    const rect = sealBtn.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 3;
+
+    // lewy laser
+    const laserL = document.createElement('div');
+    laserL.className = 'bog-laser';
+    laserL.style.left = (centerX - 28) + 'px';
+    laserL.style.top = (centerY) + 'px';
+    laserL.style.transform = 'rotate(-6deg)';
+
+    // prawy laser
+    const laserR = document.createElement('div');
+    laserR.className = 'bog-laser';
+    laserR.style.left = (centerX + 22) + 'px';
+    laserR.style.top = (centerY) + 'px';
+    laserR.style.transform = 'rotate(6deg)';
+
+    document.body.appendChild(laserL);
+    document.body.appendChild(laserR);
+
+    // flash
+    const flash = document.createElement('div');
+    flash.className = 'flash';
+    document.body.appendChild(flash);
+
+    // body shake
+    document.body.classList.add('bog-shake');
+    setTimeout(()=> document.body.classList.remove('bog-shake'), 220);
+
+    setTimeout(()=> {
+      try{ laserL.remove(); }catch(e){}
+      try{ laserR.remove(); }catch(e){}
+      try{ flash.remove(); }catch(e){}
+    }, 800);
+  }
+
+  renderAll();
+});
+sealBtn.addEventListener('keydown', e=>{ if(e.key==='Enter') sealBtn.click(); });
+
+window.addEventListener('keydown', (e)=>{ if(e.code==='Space') e.preventDefault(); if(e.key.toLowerCase()==='r'){ e.preventDefault(); doReset(); } });
+
+/* ---------- CPS ---------- */
+let last = Date.now();
+setInterval(()=>{
+  const now = Date.now(); const dt = (now - last)/1000; last = now;
+  const gen = totalCPS() * dt;
+  if(gen > 0){ state.points += gen; if(state.points > state.best) state.best = state.points; }
+  if(state.hordaStacks && Date.now() >= state.hordaEndsAt){
+    state.hordaStacks = 0;
+    state.hordaEndsAt = 0;
+    stopHordaSpawner();
+  }
+  renderAll();
+}, 1000);
+
+/* ---------- Horda spawning (pool) ---------- */
+const POOL_SIZE = 400;
+const sealPool = [];
+let poolInitted = false;
+let spawnTimer = null;
+function initPool(){
+  if(poolInitted) return;
+  for(let i=0;i<POOL_SIZE;i++){ const el = document.createElement('div'); el.className='seal-node'; el.style.opacity='0'; fallLayer.appendChild(el); sealPool.push({el,busy:false}); }
+  poolInitted = true;
+}
+initPool();
+function getNode(){ for(const p of sealPool) if(!p.busy){ p.busy = true; return p; } return null; }
+function releaseNode(p){ if(!p) return; p.busy=false; p.el.style.opacity='0'; p.el.style.transform=''; p.el.textContent=''; p.el.className='seal-node'; }
+
+function spawnEpicSeal(){
+  const p = getNode(); if(!p) return;
+  const el = p.el;
+  const size = 56 + Math.random()*120;
+  el.style.fontSize = size + 'px';
+  el.textContent = '🦭';
+  const s = SKINS.find(x=>x.id===state.activeSkin);
+  if(s && s.id === 'garfield' && state.ownedSkins.includes('garfield')){
+    // show image if secret owned
+    el.innerHTML = `<img src="${s.img}" style="width:${size}px;height:auto;border-radius:6px">`;
+    el.classList.add('seal-node','skin-secret');
+  } else {
+    el.className = 'seal-node ' + (s ? s.cls : '');
+  }
+  const xPercent = -8 + Math.random()*116;
+  el.style.left = xPercent + '%';
+  el.style.top = '-10%';
+  el.style.opacity = '1';
+  const dur = 2200 + Math.random()*2600;
+  const drift = (Math.random()*360 - 180);
+  const rot = (Math.random()*80 - 40);
+  const start = performance.now();
+  const startY = - (size + 20);
+  const endY = window.innerHeight + 120;
+  function animate(now){
+    const t = Math.min(1, (now - start)/dur);
+    const eased = t<0.5 ? (2*t*t) : (-1 + (4 - 2*t)*t);
+    const y = startY + (endY - startY) * eased;
+    const xShift = drift * eased;
+    el.style.transform = `translate3d(${xShift}px, ${y}px, 0) rotate(${rot*eased}deg)`;
+    if(t < 1) requestAnimationFrame(animate); else releaseNode(p);
+  }
+  requestAnimationFrame(animate);
+}
+
+function emitBurst(){ const burst = 6 + Math.floor(Math.random()*10); for(let i=0;i<burst;i++) spawnEpicSeal(); }
+
+function startHordaSpawner(){
+  initPool();
+  if(spawnTimer) clearInterval(spawnTimer);
+  spawnTimer = setInterval(()=>{ if(state.hordaStacks) emitBurst(); }, 160);
+  for(let i=0;i<6;i++) setTimeout(emitBurst, i*70);
+  // show secret small button if secret not owned
+  maybeShowSecretBtn();
+}
+
+function stopHordaSpawner(){
+  if(spawnTimer){ clearInterval(spawnTimer); spawnTimer = null; }
+  setTimeout(()=>{ sealPool.forEach(p=>{ releaseNode(p); }); }, 1600);
+  hideSecretBtn();
+}
+
+/* ---------- secret button & quiz logic ---------- */
+function maybeShowSecretBtn(){
+  // show only if horda active AND garfield not owned
+  if(state.hordaStacks && !state.ownedSkins.includes('garfield')){
+    secretBtn.style.display = 'block';
+  } else {
+    secretBtn.style.display = 'none';
+  }
+}
+function hideSecretBtn(){ secretBtn.style.display = 'none'; }
+
+secretBtn.addEventListener('click', (e)=>{
+  // tiny button - open quiz modal
+  openQuiz();
+});
+
+function openQuiz(){
+  quizModal.style.display = 'block';
+  quizModal.setAttribute('aria-hidden','false');
+}
+function closeQuiz(){ quizModal.style.display = 'none'; quizModal.setAttribute('aria-hidden','true'); }
+
+quizClose.addEventListener('click', closeQuiz);
+quizBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const ans = b.dataset.answer;
+    handleQuizAnswer(ans);
+  });
+});
+
+function handleQuizAnswer(ans){
+  // correct is B
+  if(ans === 'B'){
+    // unlock secret
+    if(!state.ownedSkins.includes('garfield')){
+      state.ownedSkins.push('garfield');
+      state.activeSkin = 'garfield';
+      // save & render
+      save();
+      renderAll();
+      // show success effect
+      showSuccess();
+      // hide secret button permanently
+      hideSecretBtn();
+    }
+    closeQuiz();
+  } else {
+    // wrong: close and hide until next horda (user must wait for next horda)
+    closeQuiz();
+    hideSecretBtn();
+    // small negative feedback chime
+    chime(320,0.2,0.03);
+  }
+}
+
+/* ---------- success effect ---------- */
+function showSuccess(){
+  successBanner.style.display = 'block';
+  // play a more elaborate chime
+  chimeSequence();
+  // brief flash
+  const flash = document.createElement('div');
+  flash.style.position='fixed'; flash.style.left=0; flash.style.top=0; flash.style.width='100%'; flash.style.height='100%';
+  flash.style.background='rgba(255,240,200,0.28)'; flash.style.zIndex=1550; document.body.appendChild(flash);
+  setTimeout(()=>{ flash.remove(); }, 420);
+  setTimeout(()=>{ successBanner.style.display='none'; }, 2800);
+  // set visual to image immediately
+  applySkinToSeal();
+}
+
+/* ---------- audio helpers ---------- */
+function chime(freq=880, dur=0.28, vol=0.06){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type='sine'; o.frequency.value = freq; g.gain.value = 0.0001;
+    o.connect(g); g.connect(ctx.destination);
+    const now = ctx.currentTime;
+    g.gain.linearRampToValueAtTime(vol, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.start(now); o.stop(now + dur + 0.05);
+    setTimeout(()=>{ try{ ctx.close(); }catch(e){} }, 1000);
+  }catch(e){}
+}
+function chimeSequence(){
+  chime(420,0.18,0.06);
+  setTimeout(()=> chime(660,0.22,0.07), 160);
+  setTimeout(()=> chime(980,0.26,0.08), 340);
+}
+function playClickBeep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type='sine'; o.frequency.value = 520; g.gain.value = 0.02;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.05);
+    setTimeout(()=>{ try{ ctx.close(); }catch(e){} }, 200);
+  }catch(e){}
+}
+
+/* ---------- misc ---------- */
+function flashSeal(){ sealBtn.animate([{transform:'scale(1)'},{transform:'scale(.96)'},{transform:'scale(1)'}],{duration:260}); }
+
+/* ---------- reset/export ---------- */
+function doReset(){
+  if(!confirm('Na pewno zresetować aktualny wynik? (rekord zostanie zachowany)')) return;
+  state.points = 0;
+  updateUI();
+}
+document.getElementById('resetBtn').addEventListener('click', doReset);
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = JSON.stringify({points: state.points, best: state.best, perClick: state.perClick, autoQty: state.autoQty, hordaQty: state.hordaQty, ownedSkins: state.ownedSkins, activeSkin: state.activeSkin}, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='foczken-save.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+/* ---------- music toggle ---------- */
+musicToggle.addEventListener('change', ()=>{ state.musicOn = musicToggle.checked; if(state.musicOn) try{ bgMusic.volume = 0.25; bgMusic.play().catch(()=>{});}catch(e){} else bgMusic.pause(); save(); });
+
+/* ---------- tabs ---------- */
+tabShop.addEventListener('click', ()=>{ tabShop.classList.add('active'); tabSkins.classList.remove('active'); shopView.style.display='block'; skinsView.style.display='none'; });
+tabSkins.addEventListener('click', ()=>{ tabSkins.classList.add('active'); tabShop.classList.remove('active'); shopView.style.display='none'; skinsView.style.display='block'; });
+
+/* ---------- startup render ---------- */
+if(!state.activeSkin) state.activeSkin='default';
+if(!state.ownedSkins) state.ownedSkins=[];
+renderAll();
+
+/* ---------- helper renderAll ---------- */
+function renderAll(){
+  renderUpgrades();
+  renderSkins();
+  updateUI();
+  applySkinToSeal();
+  if(state.hordaStacks && state.hordaEndsAt && Date.now() < state.hordaEndsAt){
+    const sec = Math.ceil((state.hordaEndsAt - Date.now())/1000);
+    hordaTimer.style.display = 'block';
+    hordaTimer.textContent = `HORDA: ${sec}s • Stacks: ${state.hordaStacks}`;
+    maybeShowSecretBtn();
+  } else {
+    hordaTimer.style.display = 'none';
+    hideSecretBtn();
+    // 🔊 Sprawdź i ustaw muzykę przy starcie lub po odświeżeniu
+  const active = SKINS.find(x => x.id === state.activeSkin);
+  if (active) {
+    const newMusic = active.music || 'foczken_music.mp3';
+    if (bgMusic.src.indexOf(newMusic) === -1) {
+      bgMusic.pause();
+      bgMusic.src = newMusic;
+      bgMusic.volume = (active.id === 'bogfok') ? 0.35 : 0.25;
+      if (state.musicOn) {
+        bgMusic.play().catch(()=>{});
+      }
+    }
+  }
+}
+}
+
+/* ---------- resume audio on gesture (autoplay policies) ---------- */
+function resumeAudioOnInteraction(){ try{ if(bgMusic.paused && state.musicOn) bgMusic.play().catch(()=>{}); }catch(e){} window.removeEventListener('pointerdown', resumeAudioOnInteraction); window.removeEventListener('keydown', resumeAudioOnInteraction); }
+window.addEventListener('pointerdown', resumeAudioOnInteraction);
+window.addEventListener('keydown', resumeAudioOnInteraction);
+
+</script>
+
+<!-- ===== BÓG FOK: przebudzenie + efekty laserów ===== -->
+<script>
+function unlockBogFok() {
+  const overlay = document.createElement('div');
+  overlay.style.position = 'fixed';
+  overlay.style.top = 0;
+  overlay.style.left = 0;
+  overlay.style.width = '100vw';
+  overlay.style.height = '100vh';
+  overlay.style.background = 'rgba(0,0,0,0.92)';
+  overlay.style.zIndex = '9999';
+  overlay.style.display = 'flex';
+  overlay.style.alignItems = 'center';
+  overlay.style.justifyContent = 'center';
+  overlay.style.flexDirection = 'column';
+  overlay.style.textAlign = 'center';
+  document.body.appendChild(overlay);
+
+  const title = document.createElement('div');
+  title.innerText = '🩸 BÓG FOK. ZOSTAŁ PRZEBUDZONY 🩸';
+  title.style.color = '#ff3b3b';
+  title.style.fontSize = '3rem';
+  title.style.fontWeight = '900';
+  title.style.textShadow = '0 0 40px crimson, 0 0 80px red';
+  overlay.appendChild(title);
+
+  const sub = document.createElement('div');
+  sub.innerText = 'Moc przebiła zasłonę rzeczywistości';
+  sub.style.color = '#ff9b9b';
+  sub.style.marginTop = '12px';
+  overlay.appendChild(sub);
+
+  // rozbłysk i transformacja foki
+  const flash = document.createElement('div');
+  flash.style.position = 'fixed';
+  flash.style.top = 0;
+  flash.style.left = 0;
+  flash.style.width = '100%';
+  flash.style.height = '100%';
+  flash.style.background = 'radial-gradient(circle, rgba(255,200,200,0.9), rgba(0,0,0,0.0))';
+  flash.style.zIndex = '10000';
+  flash.style.pointerEvents = 'none';
+  flash.style.animation = 'bogUnlockFlash 1.1s ease-out forwards';
+  document.body.appendChild(flash);
+
+  setTimeout(()=> {
+    try { overlay.remove(); } catch(e){}
+    try { flash.remove(); } catch(e){}
+    renderAll();
+  }, 2800);
+}
+
+const bogExtraStyle = document.createElement('style');
+bogExtraStyle.textContent = `
+@keyframes bogUnlockFlash {
+  0% { opacity: 1; transform: scale(1); }
+  60% { opacity: 0.7; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+.bog-laser {
+  position: absolute;
+  width: 8px;
+  height: 420px;
+  background: linear-gradient(to bottom, rgba(255,255,255,1), rgba(255,80,80,0.95) 40%, rgba(255,0,0,0.45) 70%, transparent 100%);
+  box-shadow: 0 0 40px rgba(255,40,40,0.9), 0 0 120px rgba(255,10,10,0.2);
+  border-radius: 4px;
+  transform-origin: top center;
+  animation: bogLaserFade 0.8s ease-out forwards;
+  z-index: 10050;
+  pointer-events: none;
+}
+@keyframes bogLaserFade {
+  0% { opacity: 1; transform: scaleY(0.8); filter: blur(0px); }
+  60% { opacity: 0.9; transform: scaleY(1.05); filter: blur(1px); }
+  100% { opacity: 0; transform: scaleY(2.4); filter: blur(6px); }
+}
+.bog-flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,0.5), rgba(255,180,180,0.06), transparent 40%);
+  pointer-events: none;
+  z-index: 10040;
+  animation: bogFlashFade 0.6s ease-out forwards;
+}
+@keyframes bogFlashFade {
+  from { opacity: 1; }
+  to { opacity: 0; transform: scale(1.15); }
+}
+.bog-shake { animation: bogShake 0.22s linear; }
+@keyframes bogShake {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(-6px,4px); }
+  50% { transform: translate(6px,-4px); }
+  75% { transform: translate(-4px,6px); }
+  100% { transform: translate(0,0); }
+}
+`;
+document.head.appendChild(bogExtraStyle);
+
+// attach click-on-seal laser effect already handled inside seal click handler earlier
+
+
+</script>
+
+</body>
+</html>
